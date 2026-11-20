@@ -118,6 +118,11 @@ sample bundles or artifacts sit next to it.
   model, so an agent asks for a metric and dimensions instead of writing a
   query.
 
+- [`usecases/educational-curriculum/`](usecases/educational-curriculum/) —
+  pairing a normative curriculum catalog (statutory decrees, 1EdTech CASE,
+  LRMI) with classroom learning activities in a two-layer graph, so agents
+  audit coverage and enforce teacher sign-off.
+
 **Propose a use case.** If you pair OKF with a standard, open a pull
 request that adds a folder under `usecases/` with a `.md` file in it. A
 rough first draft is welcome; we'll refine it together in review.
