@@ -9,8 +9,8 @@ parameters:
   - { name: catalog_file, type: string, required: true }
   - { name: bundle_dir, type: string, required: true }
 executor:
-  resource: /03-coverage-audit.md
-  receipt: [catalog_sha256, active_activities, covered_criteria, orphan_criteria, ok]
+  resource: /attesters/audit_coverage.py
+  receipt: [catalog_sha256, active_activities, unverified_activities, covered_criteria, orphan_criteria, unknown_criteria, ok]
 attester:
   resource: /attesters/audit_coverage.py
 stale_after: "2027-08-31T00:00:00Z"
@@ -27,7 +27,7 @@ sources:
 
 # Curriculum Coverage Audit
 
-An LLM should never self-report "100% of criteria covered" by inspection alone. This `Attested Computation` checks coverage deterministically against the statutory anchors in [01 — Curriculum catalog](./01-curriculum-catalog.md),[^curriculum-catalog] includes active units such as [02 — Lab — Classify and Validate a Clinical Record](./02-learning-activity.md), and ignores deprecated units such as [00 — Legacy unit](./00-legacy-unit.md).
+An LLM should never self-report "100% of criteria covered" by inspection alone. This `Attested Computation` checks coverage deterministically against the statutory anchors in [01 — Curriculum catalog](./01-curriculum-catalog.md),[^curriculum-catalog] includes active units such as [02 — Lab — Classify and Validate a Clinical Record](./02-learning-activity.md), and counts only active units with a current `human:` verification (`SPEC.md §5.3`), rejects unknown criteria IDs, and ignores deprecated units such as [00 — Legacy unit](./00-legacy-unit.md).
 
 # Computation
 

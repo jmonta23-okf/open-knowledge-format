@@ -19,13 +19,31 @@ Keeping the two layers separate solves the classic "syllabus drift" problem: tea
 
 ## 2. How to link the two
 
-1. **Link external decrees/standards in `sources`:** Catalog nodes cite the authoritative government decree (URL or PDF; a CASE identifier could be used in the same slot) in `sources` with `last_modified` and an institutional actor (e.g. `team:departament-educacio-gencat`).
+1. **Link external decrees/standards in `sources`:** Catalog nodes cite the authoritative government decree (URL or PDF) in `sources` with `last_modified` and an institutional actor (e.g. `team:departament-educacio-gencat`). When pairing with 1EdTech CASE or LRMI, put the CASE framework/item URI in `sources` and map alignment metadata under `x-okfedu-*`:
+
+   ```yaml
+   sources:
+     - id: case-item
+       resource: https://opensalt.example/uri/cfitem/3f6c8a20-...
+       title: "CASE CFItem — Classify a clinical record"
+   x-okfedu-lrmi-alignment: { alignmentType: assesses, targetName: "AC1.1" }
+   ```
 2. **Link classroom activities to the catalog via file-relative paths:** Every learning-activity node cites the local catalog node in `sources` and uses relative Markdown links in the body (`./01-curriculum-catalog.md#ac11`) to reference specific criteria.
 3. **Use `x-okfedu-*` extensions for domain semantics:** Statutory metadata (legal framework, module code, and covered criteria IDs) live cleanly under `x-okfedu-*` keys so generic OKF consumers preserve them without schema collisions.
-4. **Separate human sign-off from AI collaboration level (dual-track disclosure):** OKF v0.3 `verified[].by: human:<id>` already records who confirmed a node (`SPEC.md §5.3`). When transparency frameworks such as MIAE v2.1 or EU AI Act Art. 50 apply, record *how* AI participated separately via optional keys:
+4. **Separate human sign-off from AI collaboration level (dual-track disclosure):** OKF v0.3 `verified[].by: human:<id>` already records who confirmed a node (`SPEC.md §5.3`). When transparency frameworks such as MIAE v2.1 or EU AI Act Art. 50 apply, record *how* AI participated separately via optional `x-okfedu-*` keys (`SPEC.md §4.1`):
    - `x-okfedu-ai-level` (`0`–`5`, teacher production level) + `x-okfedu-ai-note` (short process statement).
    - `x-okfedu-learner-ai-level` (`0`–`5`, permitted AI use for learners completing the task).
-   Exported classroom handouts should render this disclosure visibly, not only inside YAML frontmatter.
+
+   | Level | Meaning (MIAE v2.1) | Typical classroom role |
+   |:---:|:---|:---|
+   | `0` | **No AI** | Traditional work, closed exams, manual lookup |
+   | `1` | **Reformulation** | Spelling, style, or translation polish on human text |
+   | `2` | **Planning** | Outlining or brainstorming; final prose written by human |
+   | `3` | **Drafting** | AI drafts; human reconstructs, verifies, and signs off |
+   | `4` | **Co-creation** | Iterative bidirectional collaboration under human direction |
+   | `5` | **Autonomous draft + human review** | AI generates from spec; human audits against criteria (never autonomous grading) |
+
+   Exported classroom handouts should render this disclosure visibly (the export pipeline is responsible for enforcing visible rendering).
 5. **Use `status: deprecated` + `superseded_by` for law transitions:** when a curriculum decree is repealed (in the worked example, the LOGSE title RD 543/1995 and its Catalan deployment Decret 180/1998, both expressly repealed), retired units stay traceable with `superseded_by` pointing to the new relative path.
 6. **Enforce human sign-off with v0.3 trust rules:** When an AI agent drafts an activity (`generated.by: okf-agent/1.3.1`), it carries no `human:` verification until a teacher reviews and confirms it (`verified[].by: human:<teacher_id>` with `verified[].at >= generated.at`).
 
@@ -46,7 +64,7 @@ Three lightweight practices keep long-running educational bundles coherent acros
 
 - **Compiled prompt packet and closing delta:** In long-context chat workflows, compile the current bundle rules into a single self-contained prompt artifact. When pedagogical or assessment rules evolve during a session, export a short *closing delta* (what changed, scope, target node) and reconcile it back into the canonical OKF nodes, paired with a read-only drift check for outdated internal version citations and stale living nodes.
 - **Artifact separation and zero meta-noise:** Generate separate learner-facing materials, answer keys, and grading rubrics. Strip internal IDs, solutions, and LLM meta-commentary from learner views before publication (checkable by deterministic script).
-- **Strict bundle isolation across legal frameworks:** Keep retired units as `status: deprecated` with `superseded_by` inside a transition bundle, but isolate live bundles for incompatible legal frameworks rather than cross-linking them, preventing terminology leakage.
+- **Strict bundle isolation across legal frameworks:** Use `status: deprecated` + `superseded_by` only inside a single transition bundle (because `superseded_by` resolves within the bundle per `SPEC.md §6`). Keep live bundles for incompatible legal frameworks isolated without cross-linking; across separate bundles, record lineage via external URLs or identifiers in `sources`.
 
 ### Optional: hard enforcement beyond frontmatter
 
