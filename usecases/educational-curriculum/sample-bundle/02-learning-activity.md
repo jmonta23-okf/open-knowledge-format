@@ -4,22 +4,24 @@ title: Lab — Classify and Validate a Clinical Record
 description: A teacher-verified classroom lab in which learners classify a clinical record, validate its completeness, and apply the legal retention period, referencing the catalog criteria it covers.
 tags: [lab, clinical-records, assessment]
 status: stable
-generated: { by: okf-agent/1.3.1, at: 2026-09-03T10:00:00Z }
+generated: { by: "okf-agent/1.3.1", at: "2026-09-03T10:00:00Z" }
 verified:
-  - { by: human:teacher-07, at: 2026-09-04T11:30:00Z }
+  - { by: "human:teacher-07", at: "2026-09-04T11:30:00Z" }
 sources:
   - id: curriculum-catalog
     resource: ./01-curriculum-catalog.md
     title: Module catalog — learning outcomes and assessment criteria
-    author: human:teacher-07
-    last_modified: 2026-09-02T09:00:00Z
+    author: "human:teacher-07"
+    last_modified: "2026-09-02T09:00:00Z"
 x-okfedu-legal-framework: LOE / Order EDU/10/2020
 x-okfedu-module-code: MP1519
 x-okfedu-covers-criteria:
   - ac11
   - ac12
   - ac13
-x-okfedu-ai-oversight: human
+x-okfedu-ai-level: 3
+x-okfedu-ai-note: "AI drafted the activity structure; teacher revised and verified it against the catalog."
+x-okfedu-learner-ai-level: 0
 ---
 
 # Lab — Classify and Validate a Clinical Record
@@ -40,4 +42,6 @@ This activity was drafted by an agent and confirmed by a teacher. It covers the 
 
 ## Assessment
 
-Use a simple observation checklist tied to the three criteria. Mark each learner as *achieved* or *not yet achieved* per criterion, and record the outcome in the course evaluation rubric. Because every criterion of LO1 is covered here, a coverage audit finds **no orphan criteria**.
+Use a simple observation checklist tied to the three criteria. Mark each learner as *achieved* or *not yet achieved* per criterion, and record the outcome in the course evaluation rubric. Coverage across the active catalog is verified by the deterministic [coverage audit](./03-coverage-audit.md).
+
+[^curriculum-catalog]: Module catalog — learning outcomes and assessment criteria

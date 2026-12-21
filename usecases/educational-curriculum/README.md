@@ -19,11 +19,15 @@ Keeping the two layers separate solves the classic "syllabus drift" problem: tea
 
 ## 2. How to link the two
 
-1. **Link external decrees/standards in `sources`:** Catalog nodes cite the authoritative government decree (URL or PDF; a CASE identifier could be used in the same slot) in `sources` with `last_modified`.
+1. **Link external decrees/standards in `sources`:** Catalog nodes cite the authoritative government decree (URL or PDF; a CASE identifier could be used in the same slot) in `sources` with `last_modified` and an institutional actor (e.g. `team:departament-educacio-gencat`).
 2. **Link classroom activities to the catalog via file-relative paths:** Every learning-activity node cites the local catalog node in `sources` and uses relative Markdown links in the body (`./01-curriculum-catalog.md#ac11`) to reference specific criteria.
-3. **Use `x-okfedu-*` extensions for domain semantics:** Statutory metadata (legal framework, module code, covered criteria IDs, and AI human-oversight declarations) live cleanly under `x-okfedu-*` keys so generic OKF consumers preserve them without schema collisions.
-4. **Use `status: deprecated` + `superseded_by` for law transitions:** when a curriculum decree is repealed (in the worked example, the LOGSE title RD 543/1995 and its Catalan deployment Decret 180/1998, both expressly repealed), retired units stay traceable with `superseded_by` pointing to the new relative path.
-5. **Enforce human sign-off with v0.3 trust rules:** When an AI agent drafts an activity (`generated.by: okf-agent/1.3.1`), it carries no `human:` verification until a teacher reviews and confirms it (`verified[].by: human:<teacher_id>` with `verified[].at >= generated.at`).
+3. **Use `x-okfedu-*` extensions for domain semantics:** Statutory metadata (legal framework, module code, and covered criteria IDs) live cleanly under `x-okfedu-*` keys so generic OKF consumers preserve them without schema collisions.
+4. **Separate human sign-off from AI collaboration level (dual-track disclosure):** OKF v0.3 `verified[].by: human:<id>` already records who confirmed a node (`SPEC.md §5.3`). When transparency frameworks such as MIAE v2.1 or EU AI Act Art. 50 apply, record *how* AI participated separately via optional keys:
+   - `x-okfedu-ai-level` (`0`–`5`, teacher production level) + `x-okfedu-ai-note` (short process statement).
+   - `x-okfedu-learner-ai-level` (`0`–`5`, permitted AI use for learners completing the task).
+   Exported classroom handouts should render this disclosure visibly, not only inside YAML frontmatter.
+5. **Use `status: deprecated` + `superseded_by` for law transitions:** when a curriculum decree is repealed (in the worked example, the LOGSE title RD 543/1995 and its Catalan deployment Decret 180/1998, both expressly repealed), retired units stay traceable with `superseded_by` pointing to the new relative path.
+6. **Enforce human sign-off with v0.3 trust rules:** When an AI agent drafts an activity (`generated.by: okf-agent/1.3.1`), it carries no `human:` verification until a teacher reviews and confirms it (`verified[].by: human:<teacher_id>` with `verified[].at >= generated.at`).
 
 ---
 
@@ -33,8 +37,20 @@ An AI agent operating over an educational OKF bundle (for instance, using `okf-c
 
 1. **Route via `index.md`:** Read the bundle root `index.md` to identify the subject, module, and license before loading nodes.
 2. **Treat the catalog as read-only truth:** Load official learning outcomes and assessment criteria from the catalog node (`status: stable`). Never invent or silently rewrite statutory criteria.
-3. **Draft activities with explicit traceability:** When asked to create a lesson or lab activity, populate `x-okfedu-covers-criteria`, link to the catalog using file-relative paths, set `generated.by` to the agent identifier in `<producer>/<version>` form (e.g. `okf-agent/1.3.1`), and omit any `human:` verification entry so the human-in-the-loop gate stays intact.
-4. **Audit coverage and stale verifications:** Compare the full list of criteria in the catalog against `x-okfedu-covers-criteria` across all active learning activities to flag **orphan criteria** (criteria required by law with no classroom activity or rubric covering them), and flag any node whose `verified[].at < generated.at` for teacher re-approval.
+3. **Draft activities with explicit traceability:** When asked to create a lesson or lab activity, populate `x-okfedu-covers-criteria`, link to the catalog using file-relative paths, set `generated.by` to the agent identifier in `<producer>/<version>` form, and omit any `human:` verification entry so the human-in-the-loop gate stays intact.
+4. **Delegate coverage and domain checks to deterministic code (`Attested Computation`):** Compare the catalog criteria against `x-okfedu-covers-criteria` across all active learning activities using a deterministic attester (no LLM), such as [03 — Coverage audit](./sample-bundle/03-coverage-audit.md), to flag **orphan criteria**, and flag any node whose `verified[].at < generated.at` for teacher re-approval. The same pattern applies to grade calculations and domain-code validators.
+
+### Operational patterns for real classrooms
+
+Three lightweight practices keep long-running educational bundles coherent across terms:
+
+- **Compiled prompt packet and closing delta:** In long-context chat workflows, compile the current bundle rules into a single self-contained prompt artifact. When pedagogical or assessment rules evolve during a session, export a short *closing delta* (what changed, scope, target node) and reconcile it back into the canonical OKF nodes, paired with a read-only drift check for outdated internal version citations and stale living nodes.
+- **Artifact separation and zero meta-noise:** Generate separate learner-facing materials, answer keys, and grading rubrics. Strip internal IDs, solutions, and LLM meta-commentary from learner views before publication (checkable by deterministic script).
+- **Strict bundle isolation across legal frameworks:** Keep retired units as `status: deprecated` with `superseded_by` inside a transition bundle, but isolate live bundles for incompatible legal frameworks rather than cross-linking them, preventing terminology leakage.
+
+### Optional: hard enforcement beyond frontmatter
+
+OKF v0.3 trust tiers (`verified[].at >= generated.at`) are advisory signals (`SPEC.md §5.3`). When an agent has write access to the bundle and an institution requires cryptographic proof that only a human approved a concept, layer an external append-only ledger alongside the bundle (e.g., canonical JSON per RFC 8785 signed with Ed25519 keys stored outside the agent's mount). The OKF Markdown files remain plain, readable, and unchanged.
 
 ---
 
@@ -43,9 +59,10 @@ An AI agent operating over an educational OKF bundle (for instance, using `okf-c
 The [sample-bundle/](./sample-bundle/index.md) directory next to this guide contains a minimal, self-contained OKF v0.3 curriculum bundle demonstrating:
 
 - [index.md](./sample-bundle/index.md): Self-describing v0.3 bundle entry point.
-- [01-curriculum-catalog.md](./sample-bundle/01-curriculum-catalog.md): Normative catalog node referencing an official decree in `sources`.
-- [02-learning-activity.md](./sample-bundle/02-learning-activity.md): Agent-drafted, human-verified classroom lab using `x-okfedu-*` extensions and relative links.
 - [00-legacy-unit.md](./sample-bundle/00-legacy-unit.md): Retired unit illustrating `status: deprecated` and `superseded_by`.
+- [01-curriculum-catalog.md](./sample-bundle/01-curriculum-catalog.md): Normative catalog node referencing an official decree in `sources`.
+- [02-learning-activity.md](./sample-bundle/02-learning-activity.md): Agent-drafted, human-verified classroom lab using `x-okfedu-*` extensions, dual-track AI levels, and relative links.
+- [03-coverage-audit.md](./sample-bundle/03-coverage-audit.md) + [attesters/audit_coverage.py](./sample-bundle/attesters/audit_coverage.py): Deterministic `Attested Computation` verifying zero orphan criteria without an LLM.
 
 ---
 
